@@ -1,0 +1,13 @@
+{
+  "name": "轻单 · 微任务悬赏",
+  "short_name": "轻单",
+  "description": "微任务悬赏平台演示版（纯前端，数据仅存本机）",
+  "start_url": "./#/home",
+  "display": "standalone",
+  "background_color": "#F4F2EB",
+  "theme_color": "#14532D",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
