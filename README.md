@@ -2,6 +2,11 @@
 
 > **在线地址（永久，可直接发微信）**：https://dqzyfeng-oss.github.io/qingdan-demo/
 > 手机浏览器打开 → 分享 →「添加到主屏幕」，就是桌面上的 App 图标（PWA）。
+>
+> **安卓安装包（APK，直发文件即可）**：
+> https://github.com/dqzyfeng-oss/qingdan-demo/releases/download/v0.1.0/qingdan-v0.1.0-debug.apk
+> 包名 `com.qingdan.demo` · 版本 0.1.0 · minSdk 26（Android 8+）· targetSdk 34 · 仅 INTERNET 权限 · debug 签名（仅供测试，不能上架）
+> 安装：把 APK 发到安卓手机（微信/QQ/网盘）→ 点开 → 允许「安装未知来源应用」→ 安装。首次打开若提示风险，选「仍要安装」。
 
 一个「发悬赏 → 接任务 → 交凭证 → 验收付 → 提现」的微任务平台演示。
 **纯前端、零依赖、无后端**：所有数据只存在当前浏览器的 localStorage 里，不涉及真实资金与真实支付。
@@ -36,13 +41,38 @@ node server.js          # http://127.0.0.1:3020
 ```
 07-轻单/
 ├── server.js              零依赖静态服务器（端口 3020）
-├── public/
+├── build-apk.sh           重新打包 APK：cap sync + gradlew assembleDebug
+├── capacitor.config.json  Capacitor 配置（appId com.qingdan.demo / webDir public）
+├── dist/轻单-v0.1.0-debug.apk   已打好的安卓测试包（3.9 MB）
+├── screenshots/           安卓模拟器（Android 14）实机截图
+├── public/                网页本体（也是 APK 里的 WebView 资源）
 │   ├── index.html         壳
 │   ├── app.js             全部逻辑（路由 + 状态 + 10 条种子任务）
 │   ├── styles.css         移动端样式（手机壳 / 卡片 / 底部导航 / 弹层）
 │   ├── manifest.webmanifest / icon.svg   PWA 可加到主屏
+├── android/               Capacitor 生成的安卓工程（图标/启动页/版本号已改）
 └── README.md
 ```
+
+## 安卓打包（已跑通，可重打）
+
+依赖：JDK 21（`/opt/homebrew/opt/openjdk@21`）、Android SDK（`/opt/homebrew/share/android-commandlinetools`，含 platforms;android-35 / build-tools;35.0.0）。
+改完 `public/` 里的网页后，跑一次即可重打：
+
+```bash
+cd ~/workspace/07-轻单 && ./build-apk.sh
+# 产物：android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+要做正式上架包（release）还需：生成自己的 keystore 签名、把 `versionCode` 递增、把 `targetSdk` 升回 35+、补齐隐私政策与备案信息。
+
+## 踩坑记录（这机器上）
+
+- 本机原先没有 Java 运行时：`brew install openjdk@21`，并 `export JAVA_HOME=/opt/homebrew/opt/openjdk@21`。
+- SDK 用 `brew install --cask android-commandlinetools`，再由 sdkmanager 装 `platform-tools` / `platforms;android-35` / `build-tools;35.0.0` / `emulator` / `system-images;android-34;default;arm64-v8a`。
+- Gradle 与 AGP 要走代理：`JAVA_TOOL_OPTIONS="-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=7897 ..."`，并在 `android/gradle.properties` 里加 `systemProp.*.proxy*`。
+- `sdkmanager` 装 emulator 镜像约 1.6 GB；模拟器用 `-no-window -gpu swiftshader_indirect` 无头启动，`adb forward tcp:9223 localabstract:webview_devtools_remote_<pid>` 可连 WebView 的 CDP 直接跑 JS 验证。
+- 图标不能用 `qlmanage` 渲染 SVG（会带白底留白），改用纯 Android VectorDrawable 自适应图标 + `Theme.SplashScreen` 纯色启动页。
 
 数据清空：App 内「我的 → 设置 → 清除缓存」；或在浏览器控制台 `localStorage.removeItem('qingdan_v1')` 后刷新。
 
